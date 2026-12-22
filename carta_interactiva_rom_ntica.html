@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una carta para ti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para el estilo romántico y vintage -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de color y fuentes */
+        :root {
+            --color-cream: #F5EFE6;
+            --color-cream-dark: #EAE0D2;
+            --color-burgundy: #8B1E2E;
+            --color-burgundy-dark: #63131F;
+            --color-gold: #C5A059;
+            --color-dusty-pink: #D8B4B8;
+        }
+
+        body {
+            background-color: #E2D9CE;
+            font-family: 'Cormorant Garamond', serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Marco móvil (393x852 en pantallas grandes, pantalla completa en móvil) */
+        .mobile-frame {
+            width: 100%;
+            max-width: 410px;
+            min-height: 100vh;
+            background-color: var(--color-cream);
+            /* Textura sutil de lino mediante gradientes CSS repetidos */
+            background-image: 
+                repeating-linear-gradient(0deg, rgba(139, 30, 46, 0.015) 0px, rgba(139, 30, 46, 0.015) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(90deg, rgba(197, 160, 89, 0.02) 0px, rgba(197, 160, 89, 0.02) 1px, transparent 1px, transparent 3px),
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(216, 180, 184, 0.25) 0%, transparent 50%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(60, 30, 30, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 480px) {
+            .mobile-frame {
+                min-height: 852px;
+                height: 852px;
+                border-radius: 36px;
+                border: 8px solid #FDFBF7;
+            }
+        }
+
+        /* Tipografías personalizadas */
+        .font-caps {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.28em;
+        }
+
+        .font-serif-italic {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-letter {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Contenedor del sobre en 3D */
+        .envelope-scene {
+            perspective: 1200px;
+            width: 320px;
+            height: 215px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+            z-index: 20;
+        }
+
+        .envelope-scene:hover:not(.is-open) {
+            transform: translateY(-4px) scale(1.015);
+        }
+
+        .envelope-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* Cuerpo trasero del sobre */
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #F0E6D8 0%, #E5D7C5 100%);
+            border-radius: 4px;
+            box-shadow: 0 18px 35px -8px rgba(70, 35, 35, 0.25), 0 4px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(197, 160, 89, 0.25);
+        }
+
+        /* Solapa superior triangular (con animación rotateX) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 118px;
+            background: linear-gradient(180deg, #FAF6F0 0%, #EDE2D2 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.4s;
+            z-index: 5;
+            filter: drop-shadow(0 4px 6px rgba(80, 40, 40, 0.12));
+        }
+
+        /* Solapas laterales e inferior (frente del sobre) */
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-front-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #F7F2EA 0%, #ECE1D2 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+        }
+
+        .envelope-front-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #F4EEE5 0%, #E8DCCB 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+        }
+
+        .envelope-front-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #EFE5D7 0%, #F9F5EE 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            filter: drop-shadow(0 -2px 4px rgba(80, 40, 40, 0.06));
+        }
+
+        /* Hoja interior que asoma al abrir */
+        .envelope-letter-preview {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 10px;
+            height: 190px;
+            background: #FCF9F4;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            border-radius: 2px;
+            z-index: 2;
+            transition: transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) 0.35s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        /* Sello de lacre borgoña */
+        .wax-seal {
+            position: absolute;
+            top: 108px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            z-index: 6;
+            cursor: pointer;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            filter: drop-shadow(0 6px 8px rgba(70, 15, 22, 0.45));
+        }
+
+        .envelope-scene:hover:not(.is-open) .wax-seal {
+            transform: translate(-50%, -50%) scale(1.08);
+        }
+
+        /* Estado abierto del sobre */
+        .envelope-scene.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.25);
+            pointer-events: none;
+        }
+
+        .envelope-scene.is-open .envelope-flap {
+            transform: rotateX(175deg);
+            z-index: 1;
+        }
+
+        .envelope-scene.is-open .envelope-letter-preview {
+            transform: translateY(-95px);
+        }
+
+        /* Modal / Carta expandida para lectura cómoda */
+        .letter-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(245, 239, 230, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .letter-overlay.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-paper {
+            width: 100%;
+            max-height: 82%;
+            background: #FCF9F4;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(216, 180, 184, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(197, 160, 89, 0.1) 0%, transparent 40%);
+            border: 1px solid rgba(197, 160, 89, 0.45);
+            border-radius: 6px;
+            box-shadow: 
+                0 25px 50px -12px rgba(70, 25, 30, 0.28),
+                inset 0 0 30px rgba(235, 224, 209, 0.6);
+            padding: 28px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(40px) scale(0.92);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .letter-overlay.is-visible .letter-paper {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Borde interior dorado sutil */
+        .letter-paper::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(197, 160, 89, 0.28);
+            border-radius: 3px;
+            pointer-events: none;
+        }
+
+        /* Scroll personalizado elegante para el texto de la carta */
+        .letter-scroll {
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(139, 30, 46, 0.3) transparent;
+        }
+
+        .letter-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .letter-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(139, 30, 46, 0.3);
+            border-radius: 10px;
+        }
+
+        /* Animación de pétalos flotantes */
+        .petals-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        .petal {
+            position: absolute;
+            top: -30px;
+            opacity: 0;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.65;
+            }
+            100% {
+                transform: translateY(900px) translateX(var(--drift)) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Botón principal */
+        .btn-burgundy {
+            background: linear-gradient(135deg, #982436 0%, #7C1826 100%);
+            box-shadow: 0 8px 20px -4px rgba(139, 30, 46, 0.45);
+            transition: all 0.3s ease;
+        }
+
+        .btn-burgundy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -4px rgba(139, 30, 46, 0.55);
+            background: linear-gradient(135deg, #A3283B 0%, #861B2A 100%);
+        }
+
+        .btn-burgundy:active {
+            transform: translateY(0);
+        }
+
+        /* Transición suave para ocultar elementos iniciales al abrir */
+        .fade-out-element {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .is-hidden-state {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Marco principal con dimensiones móviles -->
+    <main class="mobile-frame" id="appFrame">
+
+        <!-- Contenedor de pétalos flotantes (se activa al abrir la carta) -->
+        <div class="petals-container" id="petalsContainer"></div>
+
+        <!-- Decoración floral superior en SVG (rosas pastel, eucalipto, perlas y cinta rosa empolvado) -->
+        <div class="w-full h-36 relative pointer-events-none select-none overflow-hidden flex-shrink-0">
+            <svg viewBox="0 0 400 150" class="w-full h-full object-cover" preserveAspectRatio="xMidYMin slice">
+                <defs>
+                    <radialGradient id="rosePink1" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#F6D8DC"/>
+                        <stop offset="65%" stop-color="#E7B5BC"/>
+                        <stop offset="100%" stop-color="#CE929A"/>
+                    </radialGradient>
+                    <radialGradient id="roseCream" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFDF8"/>
+                        <stop offset="70%" stop-color="#F5E9DA"/>
+                        <stop offset="100%" stop-color="#E3D0B9"/>
+                    </radialGradient>
+                    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#E3C3C7"/>
+                        <stop offset="50%" stop-color="#D2A7AD"/>
+                        <stop offset="100%" stop-color="#B98A91"/>
+                    </linearGradient>
+                    <filter id="softShadow" x="-10%" y="-10%" width="130%" height="130%">
+                        <feDropShadow dx="1" dy="4" stdDeviation="4" flood-color="#5A3939" flood-opacity="0.16"/>
+                    </filter>
+                </defs>
+
+                <!-- Cinta rosa empolvado -->
+                <path d="M-10,30 Q60,95 140,60 T270,20" fill="none" stroke="url(#ribbonGrad)" stroke-width="18" stroke-linecap="round" opacity="0.7" filter="url(#softShadow)"/>
+                
+                <!-- Ramas de eucalipto -->
+                <g opacity="0.85" filter="url(#softShadow)">
+                    <path d="M180,10 Q250,45 340,35" fill="none" stroke="#6B7E68" stroke-width="1.8"/>
+                    <ellipse cx="210" cy="18" rx="11" ry="7" fill="#8C9F88" transform="rotate(-20 210 18)"/>
+                    <ellipse cx="235" cy="36" rx="12" ry="7.5" fill="#788C75" transform="rotate(28 235 36)"/>
+                    <ellipse cx="265" cy="24" rx="13" ry="8" fill="#94A890" transform="rotate(-15 265 24)"/>
+                    <ellipse cx="295" cy="42" rx="12" ry="7" fill="#6F836C" transform="rotate(35 295 42)"/>
+                    <ellipse cx="325" cy="28" rx="10" ry="6" fill="#889C84" transform="rotate(-22 325 28)"/>
+                    <ellipse cx="355" cy="45" rx="11" ry="6.5" fill="#788C75" transform="rotate(15 355 45)"/>
+                    
+                    <path d="M10,80 Q50,110 95,120" fill="none" stroke="#6B7E68" stroke-width="1.5"/>
+                    <ellipse cx="25" cy="95" rx="10" ry="6" fill="#8C9F88" transform="rotate(40 25 95)"/>
+                    <ellipse cx="52" cy="100" rx="11" ry="6.5" fill="#788C75" transform="rotate(-18 52 100)"/>
+                    <ellipse cx="75" cy="118" rx="9" ry="5.5" fill="#94A890" transform="rotate(25 75 118)"/>
+                </g>
+
+                <!-- Collar de perlas sutil -->
+                <g fill="#FCF8F2" stroke="#D8CBB8" stroke-width="0.6" filter="url(#softShadow)">
+                    <circle cx="15" cy="48" r="4"/>
+                    <circle cx="24" cy="54" r="4.2"/>
+                    <circle cx="34" cy="59" r="4"/>
+                    <circle cx="45" cy="63" r="4.3"/>
+                    <circle cx="56" cy="65" r="4"/>
+                    <circle cx="67" cy="64" r="4.2"/>
+                    <circle cx="77" cy="61" r="4"/>
+                </g>
+
+                <!-- Rosa borgoña en esquina izquierda -->
+                <g transform="translate(32, 18)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="24" fill="#7C1D2A"/>
+                    <circle cx="-2" cy="-1" r="17" fill="#912434"/>
+                    <circle cx="1" cy="1" r="11" fill="#A42C3D"/>
+                    <path d="M-5,-3 Q0,-8 5,-3 Q7,4 0,6 Q-7,3 -5,-3" fill="#681420" opacity="0.6"/>
+                </g>
+
+                <!-- Rosa pastel principal -->
+                <g transform="translate(105, 18)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="28" fill="url(#rosePink1)"/>
+                    <path d="M-18,-8 Q0,-22 18,-6 Q20,14 0,18 Q-20,12 -18,-8" fill="#F2CDD2" opacity="0.7"/>
+                    <path d="M-12,-4 Q0,-14 12,-4 Q12,10 0,12 Q-12,8 -12,-4" fill="#E6B2B9" opacity="0.8"/>
+                    <circle cx="0" cy="0" r="5" fill="#CF8F97" opacity="0.7"/>
+                </g>
+
+                <!-- Rosa crema -->
+                <g transform="translate(185, 22)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="22" fill="url(#roseCream)"/>
+                    <path d="M-13,-5 Q0,-16 13,-4 Q15,10 0,13 Q-15,9 -13,-5" fill="#FFFDF9" opacity="0.85"/>
+                    <circle cx="0" cy="0" r="5" fill="#E1CEB5" opacity="0.7"/>
+                </g>
+
+                <!-- Pequeñas flores blancas (jazmín / paniculata) -->
+                <g fill="#FFFDF9" filter="url(#softShadow)">
+                    <circle cx="145" cy="48" r="5"/>
+                    <circle cx="151" cy="52" r="4"/>
+                    <circle cx="140" cy="55" r="4.5"/>
+                    <circle cx="145" cy="52" r="2" fill="#D5B76E"/>
+                    
+                    <circle cx="242" cy="18" r="5"/>
+                    <circle cx="248" cy="23" r="4"/>
+                    <circle cx="238" cy="24" r="4"/>
+                    <circle cx="243" cy="21" r="1.8" fill="#D5B76E"/>
+
+                    <circle cx="298" cy="16" r="4.5"/>
+                    <circle cx="304" cy="20" r="3.8"/>
+                    <circle cx="299" cy="18" r="1.6" fill="#D5B76E"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Contenido central: Encabezado, Sobre, Firma y Botón -->
+        <div class="flex flex-col items-center justify-center flex-1 w-full px-6 -mt-4 z-10">
+            
+            <!-- Título superior -->
+            <header class="text-center mb-8 fade-out-element" id="headerTitle">
+                <p class="font-caps text-[11px] font-medium uppercase text-[#8B1E2E] mb-1">
+                    UNA CARTA PARA
+                </p>
+                <h1 class="font-serif-italic text-6xl text-[#2F2525] leading-none tracking-tight">
+                    Sheyla
+                </h1>
+            </header>
+
+            <!-- Sobre interactivo 3D -->
+            <div class="envelope-scene" id="envelopeScene" role="button" tabindex="0" aria-label="Abrir la carta de amor">
+                <div class="envelope-wrapper">
+                    <!-- Fondo del sobre -->
+                    <div class="envelope-back"></div>
+
+                    <!-- Hoja que asoma al abrir -->
+                    <div class="envelope-letter-preview">
+                        <div class="w-8 h-[1px] bg-[#C5A059] opacity-60 mb-2"></div>
+                        <p class="font-letter italic text-[#8B1E2E] text-sm">Para Sheyla...</p>
+                        <div class="w-full space-y-1.5 mt-3 opacity-35">
+                            <div class="h-[1px] bg-[#6E5656] w-full"></div>
+                            <div class="h-[1px] bg-[#6E5656] w-11/12 mx-auto"></div>
+                            <div class="h-[1px] bg-[#6E5656] w-full"></div>
+                            <div class="h-[1px] bg-[#6E5656] w-4/5 mx-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- Solapas frontales -->
+                    <div class="envelope-front">
+                        <div class="envelope-front-left"></div>
+                        <div class="envelope-front-right"></div>
+                        <div class="envelope-front-bottom"></div>
+                    </div>
+
+                    <!-- Solapa superior animada -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- Sello de lacre borgoña con relieve floral -->
+                    <div class="wax-seal" id="waxSeal" title="Toca para abrir">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <defs>
+                                <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#B02C3E"/>
+                                    <stop offset="45%" stop-color="#8B1E2E"/>
+                                    <stop offset="85%" stop-color="#5E111D"/>
+                                    <stop offset="100%" stop-color="#440B14"/>
+                                </radialGradient>
+                            </defs>
+                            <!-- Forma orgánica de cera derretida -->
+                            <path d="M50,4 C68,3 83,11 91,26 C98,40 97,61 88,75 C79,89 63,97 46,96 C29,95 14,86 8,70 C2,54 3,34 13,20 C23,6 35,5 50,4 Z" fill="url(#waxGrad)"/>
+                            <!-- Aro interior en relieve -->
+                            <circle cx="50" cy="50" r="33" fill="none" stroke="#4D0E17" stroke-width="2.5" opacity="0.7"/>
+                            <circle cx="50" cy="50" r="31.5" fill="none" stroke="#C14859" stroke-width="1" opacity="0.45"/>
+                            <!-- Relieve floral en el centro -->
+                            <g transform="translate(50, 50)" fill="none" stroke="#D36B79" stroke-width="1.4" opacity="0.55">
+                                <path d="M0,-18 C6,-12 6,-4 0,0 C-6,-4 -6,-12 0,-18 Z" fill="#681320"/>
+                                <path d="M0,-18 C6,-12 6,-4 0,0 C-6,-4 -6,-12 0,-18 Z" transform="rotate(72)" fill="#681320"/>
+                                <path d="M0,-18 C6,-12 6,-4 0,0 C-6,-4 -6,-12 0,-18 Z" transform="rotate(144)" fill="#681320"/>
+                                <path d="M0,-18 C6,-12 6,-4 0,0 C-6,-4 -6,-12 0,-18 Z" transform="rotate(216)" fill="#681320"/>
+                                <path d="M0,-18 C6,-12 6,-4 0,0 C-6,-4 -6,-12 0,-18 Z" transform="rotate(288)" fill="#681320"/>
+                                <circle cx="0" cy="0" r="4" fill="#9E2A3B"/>
+                            </g>
+                            <!-- Brillo sutil superior izquierdo -->
+                            <path d="M26,28 Q38,16 54,18" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Firma y botón -->
+            <div class="flex flex-col items-center mt-8 fade-out-element" id="bottomControls">
+                <p class="font-script text-[28px] text-[#8B1E2E] mb-5 tracking-wide">
+                    de parte del más tonto
+                </p>
+
+                <button 
+                    id="openBtn"
+                    class="btn-burgundy text-white font-caps text-[11px] font-medium tracking-[0.18em] px-8 py-3.5 rounded-full uppercase"
+                >
+                    Abrir la carta
+                </button>
+            </div>
+        </div>
+
+        <!-- Decoración floral inferior en SVG -->
+        <div class="w-full h-36 relative pointer-events-none select-none overflow-hidden flex-shrink-0">
+            <svg viewBox="0 0 400 150" class="w-full h-full object-cover" preserveAspectRatio="xMidYMax slice">
+                <!-- Cinta rosa empolvado inferior -->
+                <path d="M410,90 Q320,55 240,115 T110,135" fill="none" stroke="url(#ribbonGrad)" stroke-width="16" stroke-linecap="round" opacity="0.65" filter="url(#softShadow)"/>
+
+                <!-- Ramas de eucalipto inferior -->
+                <g opacity="0.88" filter="url(#softShadow)">
+                    <path d="M20,140 Q100,90 190,115" fill="none" stroke="#6B7E68" stroke-width="1.8"/>
+                    <ellipse cx="50" cy="118" rx="12" ry="7" fill="#8C9F88" transform="rotate(-25 50 118)"/>
+                    <ellipse cx="80" cy="130" rx="11" ry="6.5" fill="#788C75" transform="rotate(20 80 130)"/>
+                    <ellipse cx="115" cy="108" rx="13" ry="8" fill="#94A890" transform="rotate(-18 115 108)"/>
+                    <ellipse cx="145" cy="126" rx="12" ry="7" fill="#6F836C" transform="rotate(28 145 126)"/>
+                    <ellipse cx="178" cy="112" rx="10" ry="6" fill="#889C84" transform="rotate(-15 178 112)"/>
+                </g>
+
+                <!-- Rosa pastel inferior derecha -->
+                <g transform="translate(275, 118)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="30" fill="url(#rosePink1)"/>
+                    <path d="M-20,-8 Q0,-24 20,-7 Q22,16 0,20 Q-22,14 -20,-8" fill="#F2CDD2" opacity="0.72"/>
+                    <path d="M-12,-4 Q0,-14 12,-4 Q12,10 0,12 Q-12,8 -12,-4" fill="#E6B2B9" opacity="0.82"/>
+                    <circle cx="0" cy="0" r="5" fill="#CF8F97" opacity="0.75"/>
+                </g>
+
+                <!-- Rosa crema inferior derecha -->
+                <g transform="translate(338, 128)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="24" fill="url(#roseCream)"/>
+                    <path d="M-14,-6 Q0,-18 14,-5 Q16,12 0,15 Q-16,11 -14,-6" fill="#FFFDF9" opacity="0.85"/>
+                    <circle cx="0" cy="0" r="5" fill="#E1CEB5" opacity="0.75"/>
+                </g>
+
+                <!-- Rosa borgoña profunda esquina inferior derecha -->
+                <g transform="translate(378, 102)" filter="url(#softShadow)">
+                    <circle cx="0" cy="0" r="21" fill="#7C1D2A"/>
+                    <circle cx="-1" cy="-1" r="14" fill="#912434"/>
+                    <circle cx="1" cy="1" r="8" fill="#A42C3D"/>
+                </g>
+
+                <!-- Pluma estilográfica decorativa -->
+                <g transform="translate(155, 78) rotate(32)" filter="url(#softShadow)">
+                    <rect x="0" y="0" width="95" height="9" rx="4" fill="#3B1A1F"/>
+                    <rect x="65" y="0" width="6" height="9" fill="#C5A059"/>
+                    <polygon points="0,4.5 -18,0.5 -22,4.5 -18,8.5" fill="#D4B06A"/>
+                    <line x1="-22" y1="4.5" x2="-10" y2="4.5" stroke="#5A3A15" stroke-width="0.8"/>
+                </g>
+
+                <!-- Flores blancas pequeñas inferiores -->
+                <g fill="#FFFDF9" filter="url(#softShadow)">
+                    <circle cx="215" cy="128" r="5"/>
+                    <circle cx="222" cy="133" r="4"/>
+                    <circle cx="210" cy="135" r="4.5"/>
+                    <circle cx="216" cy="132" r="2" fill="#D5B76E"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Hoja de la carta desplegada (Modal elegante) -->
+        <div class="letter-overlay" id="letterOverlay" aria-hidden="true">
+            <article class="letter-paper">
+                <!-- Detalle dorado superior -->
+                <div class="flex flex-col items-center mb-4 flex-shrink-0">
+                    <svg viewBox="0 0 120 18" class="w-24 h-4 text-[#C5A059]">
+                        <line x1="5" y1="9" x2="48" y2="9" stroke="currentColor" stroke-width="0.8" opacity="0.6"/>
+                        <path d="M60,3 L64,9 L60,15 L56,9 Z" fill="none" stroke="currentColor" stroke-width="0.9"/>
+                        <circle cx="60" cy="9" r="1.8" fill="currentColor"/>
+                        <line x1="72" y1="9" x2="115" y2="9" stroke="currentColor" stroke-width="0.8" opacity="0.6"/>
+                    </svg>
+                </div>
+
+                <!-- Texto scrollable de la carta -->
+                <div class="letter-scroll flex-1">
+                    <p class="font-letter text-[18px] leading-[1.78] text-[#3A2D2D] text-justify sm:text-left first-letter:text-4xl first-letter:font-serif-italic first-letter:text-[#8B1E2E] first-letter:float-left first-letter:mr-2 first-letter:leading-[0.85]">
+                        Creo que ambos tenemos muchas heridas; el tiempo va pasando y, en realidad, se abren muchas más de las que podemos sanar. Cada vez las palabras hieren más, la indiferencia duele más, el enfado dura más, la tristeza es más profunda y nuestras ganas de solucionar los problemas ya no son las mismas. El amor poco a poco deja de sentirse suficiente, el abrazo ya no nos repara de la misma forma, las risas que tenemos ya no nos hacen olvidar, nuestros besos ya no borran los enfados, y la verdad es que me está preocupando porque no quiero soltarte, porque hay algo en ti que me dice que eres mi hogar, pero tampoco quiero sostenerme en algo que me cansa, que me duele y no deja a mi mente que descanse, que me obliga a ser fuerte todo el tiempo. Por eso quiero confesarte que me asusta perderte y también me asusta perderme a mí mismo en el intento de recuperarte, en el intento de quedarme, y no me estoy despidiendo de ti; con esto te pido que reconstruyamos ese amor antes de que se nos acabe el tiempo.
+                    </p>
+
+                    <!-- Firma al final -->
+                    <div class="mt-7 mb-2 text-right pr-1">
+                        <p class="font-script text-[26px] text-[#8B1E2E] leading-snug">
+                            De parte del más tonto
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botón discreto para volver a cerrar -->
+                <div class="pt-4 mt-2 border-t border-[#C5A059]/25 flex justify-center flex-shrink-0">
+                    <button 
+                        id="closeBtn"
+                        class="text-[#8B1E2E] hover:text-[#5E111D] font-caps text-[10px] font-medium tracking-[0.18em] uppercase py-2 px-4 rounded-full border border-[#8B1E2E]/30 hover:bg-[#8B1E2E]/5 transition-all"
+                    >
+                        Volver a cerrar la carta
+                    </button>
+                </div>
+            </article>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelopeScene = document.getElementById('envelopeScene');
+            const openBtn = document.getElementById('openBtn');
+            const closeBtn = document.getElementById('closeBtn');
+            const letterOverlay = document.getElementById('letterOverlay');
+            const headerTitle = document.getElementById('headerTitle');
+            const bottomControls = document.getElementById('bottomControls');
+            const petalsContainer = document.getElementById('petalsContainer');
+
+            let isOpen = false;
+            let petalInterval = null;
+
+            // Crea un pétalo flotante SVG en la parte superior
+            function createPetal() {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+
+                const colors = ['#F4D1D6', '#E8B5BC', '#FCF5EB', '#D49BA3', '#F9E5E8'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = Math.random() * 10 + 10; // entre 10px y 20px
+                const startX = Math.random() * 100; // porcentaje
+                const drift = (Math.random() - 0.5) * 90 + 'px';
+                const rot = (Math.random() * 360 + 180) + 'deg';
+                const duration = Math.random() * 4 + 6; // entre 6s y 10s
+
+                petal.style.left = startX + '%';
+                petal.style.width = size + 'px';
+                petal.style.height = size + 'px';
+                petal.style.setProperty('--drift', drift);
+                petal.style.setProperty('--rot', rot);
+                petal.style.animationDuration = duration + 's';
+
+                petal.innerHTML = `
+                    <svg viewBox="0 0 24 24" class="w-full h-full">
+                        <path d="M12,2 C16,6 20,12 16,18 C13,22 9,21 6,17 C2,11 8,5 12,2 Z" fill="${color}" opacity="0.85"/>
+                    </svg>
+                `;
+
+                petalsContainer.appendChild(petal);
+
+                // Limpiar del DOM al terminar la animación
+                setTimeout(() => {
+                    petal.remove();
+                }, duration * 1000);
+            }
+
+            // Inicia la lluvia suave de pétalos
+            function startPetals() {
+                // Ráfaga inicial sutil
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(createPetal, i * 280);
+                }
+                if (!petalInterval) {
+                    petalInterval = setInterval(createPetal, 950);
+                }
+            }
+
+            // Detiene la creación de nuevos pétalos
+            function stopPetals() {
+                if (petalInterval) {
+                    clearInterval(petalInterval);
+                    petalInterval = null;
+                }
+            }
+
+            // Abrir la carta
+            function openLetter() {
+                if (isOpen) return;
+                isOpen = true;
+
+                // 1. Sello se desvanece y solapa se abre en 3D
+                envelopeScene.classList.add('is-open');
+                headerTitle.classList.add('is-hidden-state');
+                bottomControls.classList.add('is-hidden-state');
+
+                // 2. Inicia pétalos flotantes
+                startPetals();
+
+                // 3. Muestra la hoja de la carta expandida tras la animación del sobre
+                setTimeout(() => {
+                    if (isOpen) {
+                        letterOverlay.classList.add('is-visible');
+                        letterOverlay.setAttribute('aria-hidden', 'false');
+                    }
+                }, 950);
+            }
+
+            // Cerrar la carta y volver al estado inicial
+            function closeLetter() {
+                if (!isOpen) return;
+                isOpen = false;
+
+                // 1. Oculta la hoja expandida
+                letterOverlay.classList.remove('is-visible');
+                letterOverlay.setAttribute('aria-hidden', 'true');
+                stopPetals();
+
+                // 2. Cierra el sobre después de ocultar la hoja
+                setTimeout(() => {
+                    envelopeScene.classList.remove('is-open');
+                    headerTitle.classList.remove('is-hidden-state');
+                    bottomControls.classList.remove('is-hidden-state');
+                }, 380);
+            }
+
+            // Eventos de clic y teclado
+            envelopeScene.addEventListener('click', openLetter);
+            openBtn.addEventListener('click', openLetter);
+            closeBtn.addEventListener('click', closeLetter);
+
+            envelopeScene.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openLetter();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
